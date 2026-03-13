@@ -1,11 +1,7 @@
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  // Simple cn implementation without tailwind-merge for v4 compat
+export function cn(...inputs: (string | boolean | null | undefined | Record<string, boolean>)[]) {
   return inputs
     .flat()
-    .filter(Boolean)
+    .filter((v): v is string => typeof v === "string" && v.length > 0)
     .join(" ")
 }
 

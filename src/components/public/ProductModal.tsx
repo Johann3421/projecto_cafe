@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useMemo, useEffect, useCallback } from "react"
 import Image from "next/image"
 import Modal from "@/components/ui/Modal"
 import ModifierGroup from "@/components/public/ModifierGroup"
@@ -18,14 +18,10 @@ interface ProductModalProps {
 }
 
 export default function ProductModal({ product, isOpen, onClose }: ProductModalProps) {
-  const [selectedMods, setSelectedMods] = useState<Record<string, string[]>>({})
-  const [quantity, setQuantity] = useState(1)
-  const [notes, setNotes] = useState("")
-  const addItem = useCartStore((s) => s.addItem)
+  const resetKey = `${product?.id ?? ""}-${isOpen}`
 
-  // Initialize defaults when product changes
-  const initializeDefaults = useCallback(() => {
-    if (!product) return
+  const getDefaults = useCallback((): Record<string, string[]> => {
+    if (!product) return {}
     const defaults: Record<string, string[]> = {}
     product.modifierGroups?.forEach((group) => {
       const defaultMods = group.modifiers.filter((m) => m.isDefault && m.available)
@@ -36,15 +32,21 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
         if (first) defaults[group.id] = [first.id]
       }
     })
-    setSelectedMods(defaults)
-    setQuantity(1)
-    setNotes("")
+    return defaults
   }, [product])
 
-  // Reset when product changes
-  useState(() => {
-    initializeDefaults()
-  })
+  const [selectedMods, setSelectedMods] = useState<Record<string, string[]>>(() => getDefaults())
+  const [quantity, setQuantity] = useState(1)
+  const [notes, setNotes] = useState("")
+  const addItem = useCartStore((s) => s.addItem)
+
+  // Re-initialize when product or modal state changes
+  useEffect(() => {
+    setSelectedMods(getDefaults())
+    setQuantity(1)
+    setNotes("")
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey])
 
   const handleModChange = (groupId: string, modifierId: string, selected: boolean) => {
     setSelectedMods((prev) => {
@@ -118,7 +120,6 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
 
     showToast("success", `${product.name} añadido al carrito`)
     onClose()
-    initializeDefaults()
   }
 
   if (!product) return null

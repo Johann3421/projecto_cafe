@@ -1,15 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { ShoppingCart, User, Menu as MenuIcon, X, Coffee } from "lucide-react"
 import { useCartStore } from "@/store/cart"
 import Button from "@/components/ui/Button"
-import { cn } from "@/lib/utils"
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const totalItems = useCartStore((s) => s.totalItems())
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(timer)
+  }, [])
 
   const links = [
     { href: "/menu", label: "Menú" },
@@ -46,7 +51,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <Link href="/order" className="relative p-2 rounded-xl hover:bg-cream-100 transition-colors">
               <ShoppingCart className="w-5 h-5 text-bark" />
-              {totalItems > 0 && (
+              {mounted && totalItems > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-espresso-500 text-cream-50 text-[10px] font-bold rounded-full flex items-center justify-center">
                   {totalItems}
                 </span>
@@ -75,20 +80,20 @@ export default function Navbar() {
         {/* Mobile Nav Drawer */}
         {isOpen && (
           <div className="md:hidden fixed inset-0 top-16 z-40">
-            <div className="absolute inset-0 bg-bark/40 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
-            <div className="absolute right-0 top-0 h-full w-72 bg-cream-50 shadow-cup p-6 flex flex-col gap-6">
+            <div className="absolute inset-0 bg-bark/60 backdrop-blur-sm" onClick={() => setIsOpen(false)} />
+            <div className="absolute right-0 top-0 h-full w-72 bg-cream-50 shadow-cup p-6 flex flex-col gap-6 animate-slide-in-right">
               {links.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setIsOpen(false)}
-                  className="font-sans text-lg font-500 text-bark hover:text-espresso-500 transition-colors"
+                  className="font-sans text-lg font-medium text-bark-800 hover:text-espresso-500 transition-colors"
                 >
                   {link.label}
                 </Link>
               ))}
               <hr className="border-cream-200" />
-              <Link href="/login" onClick={() => setIsOpen(false)} className="font-sans text-lg font-500 text-bark">
+              <Link href="/login" onClick={() => setIsOpen(false)} className="font-sans text-lg font-medium text-bark-800">
                 Iniciar Sesión
               </Link>
               <Link href="/order" onClick={() => setIsOpen(false)}>

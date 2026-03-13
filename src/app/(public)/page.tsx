@@ -77,23 +77,18 @@ export default function HomePage() {
 
       {/* Métodos de Preparación */}
       <section className="py-24 bg-bark-900 text-cream-50">
-        <div className="container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <span className="text-sm text-espresso-400 font-sans font-500 tracking-wider uppercase">Métodos</span>
-            <h2 className="text-h1-portal text-cream-50">Preparado con dedicación</h2>
-            <p className="text-cream-200/70 font-sans">
-              Cada método de preparación revela diferentes notas y matices del grano. 
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <span className="text-sm text-espresso-400 font-sans font-medium tracking-wider uppercase">Métodos</span>
+            <h2 className="text-h1-portal text-cream-50 mt-2">Preparado con dedicación</h2>
+            <p className="text-cream-200/70 font-sans mt-4 max-w-lg mx-auto">
+              Cada método de preparación revela diferentes notas y matices del grano.
               Elige el tuyo y descubre una experiencia sensorial única.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              {["V60", "Chemex", "Aeropress", "Espresso", "Cold Brew"].map((m) => (
-                <span key={m} className="px-3 py-1.5 rounded-full bg-stone-800 text-cream-200 text-sm font-sans">
-                  {m}
-                </span>
-              ))}
-            </div>
           </div>
-          <BrewMethodsSection />
+          <div className="max-w-2xl mx-auto">
+            <BrewMethodsSection />
+          </div>
         </div>
       </section>
 

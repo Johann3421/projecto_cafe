@@ -84,7 +84,7 @@ function Aeropress() {
   )
 }
 
-const methods = [
+export const methods = [
   {
     id: "v60",
     name: "V60",
@@ -108,14 +108,21 @@ const methods = [
   },
 ]
 
-export default function BrewMethodScene() {
-  const [activeMethod, setActiveMethod] = useState("v60")
+interface BrewMethodSceneProps {
+  activeMethod?: string
+  onMethodChange?: (id: string) => void
+}
+
+export default function BrewMethodScene({ activeMethod: controlledMethod, onMethodChange }: BrewMethodSceneProps) {
+  const [internalMethod, setInternalMethod] = useState("v60")
+  const activeMethod = controlledMethod ?? internalMethod
+  const setActiveMethod = onMethodChange ?? setInternalMethod
   const method = methods.find((m) => m.id === activeMethod)!
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div className="space-y-6">
       {/* 3D Canvas */}
-      <div className="h-[350px] lg:h-[400px] rounded-2xl overflow-hidden bg-cream-100">
+      <div className="h-[350px] lg:h-[400px] rounded-2xl overflow-hidden bg-bark-800/50 border border-bark-700/30">
         <Canvas camera={{ position: [0, 0, 3.5], fov: 40 }} gl={{ antialias: true, alpha: true }}>
           <Suspense fallback={null}>
             <ambientLight intensity={0.8} />
@@ -130,40 +137,39 @@ export default function BrewMethodScene() {
         </Canvas>
       </div>
 
-      {/* Info */}
-      <div className="space-y-6">
-        <div className="flex gap-2">
-          {methods.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => setActiveMethod(m.id)}
-              className={cn(
-                "px-5 py-2.5 rounded-xl font-sans font-600 text-sm transition-all duration-200",
-                activeMethod === m.id
-                  ? "bg-espresso-500 text-cream-50"
-                  : "bg-cream-100 text-steam-600 hover:bg-cream-200"
-              )}
-            >
-              {m.name}
-            </button>
-          ))}
-        </div>
+      {/* Method Selector */}
+      <div className="flex gap-2">
+        {methods.map((m) => (
+          <button
+            key={m.id}
+            onClick={() => setActiveMethod(m.id)}
+            className={cn(
+              "px-5 py-2.5 rounded-xl font-sans font-semibold text-sm transition-all duration-200",
+              activeMethod === m.id
+                ? "bg-espresso-500 text-cream-50 shadow-warm"
+                : "bg-bark-800/50 text-cream-200/70 hover:bg-bark-700/50 hover:text-cream-100"
+            )}
+          >
+            {m.name}
+          </button>
+        ))}
+      </div>
 
-        <div className="space-y-3">
-          <h3 className="font-serif text-2xl font-700 text-bark">{method.name}</h3>
-          <p className="font-sans text-base font-300 text-steam-600 leading-relaxed">
-            {method.description}
-          </p>
-          <div className="flex gap-4 text-sm font-sans">
-            <div className="px-3 py-2 rounded-xl bg-cream-100">
-              <span className="text-steam-600">Tiempo: </span>
-              <span className="font-600 text-bark">{method.time}</span>
-            </div>
+      {/* Method Info */}
+      <div className="space-y-3">
+        <h3 className="font-serif text-2xl font-bold text-cream-50">{method.name}</h3>
+        <p className="font-sans text-base font-light text-cream-200/70 leading-relaxed">
+          {method.description}
+        </p>
+        <div className="flex gap-4 text-sm font-sans">
+          <div className="px-3 py-2 rounded-xl bg-bark-800/50 border border-bark-700/30">
+            <span className="text-cream-200/60">Tiempo: </span>
+            <span className="font-semibold text-cream-100">{method.time}</span>
           </div>
-          <div className="p-4 rounded-xl bg-sage-100 border border-sage-300/30">
-            <p className="text-label-caption !text-sage-700 mb-1">Notas de sabor</p>
-            <p className="font-sans text-sm font-500 text-bark">{method.notes}</p>
-          </div>
+        </div>
+        <div className="p-4 rounded-xl bg-sage-700/20 border border-sage-500/20">
+          <p className="text-label-caption !text-sage-300 mb-1">Notas de sabor</p>
+          <p className="font-sans text-sm font-medium text-cream-100">{method.notes}</p>
         </div>
       </div>
     </div>

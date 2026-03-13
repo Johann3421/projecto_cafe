@@ -46,7 +46,7 @@ export default async function MenuPage() {
       </section>
 
       {/* Category Navigation */}
-      <nav className="sticky top-16 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+      <nav className="sticky top-16 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
         <div className="container mx-auto px-4 overflow-x-auto scrollbar-hide">
           <div className="flex gap-2 py-3">
             {categories.map((cat) => (

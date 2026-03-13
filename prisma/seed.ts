@@ -1,7 +1,25 @@
 import { PrismaClient } from "@prisma/client"
+import { PrismaPg } from "@prisma/adapter-pg" // Importamos el adaptador
+import { Pool } from "pg" // Importamos el driver nativo de Postgres
 import bcrypt from "bcryptjs"
+import * as dotenv from "dotenv"
 
-const prisma = new PrismaClient()
+// 1. Cargamos el .env
+dotenv.config()
+
+if (!process.env.DATABASE_URL) {
+  throw new Error("Falta DATABASE_URL en el .env")
+}
+
+// 2. Creamos un Pool de conexiones nativo de Postgres
+const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+
+// 3. Envolvemos el pool en el adaptador de Prisma
+const adapter = new PrismaPg(pool)
+
+// 4. Instanciamos PrismaClient pasándole el adaptador. 
+// ¡Esto cumple con el requisito estricto de Prisma 7, no requiere 'any' y TS lo aprueba!
+const prisma = new PrismaClient({ adapter })
 
 async function main() {
   console.log("🌱 Seeding database...")
@@ -348,14 +366,14 @@ async function main() {
 
   console.log("✅ Inventory created")
 
-  // --- HISTORICAL ORDERS ---
+// --- HISTORICAL ORDERS ---
   const allProducts = [americano, latte, cappuccino, flatWhite, macchiato, mocha, v60, chemex, aeropress, frenchPress, coldBrew, icedLatte, frappe, lavenderLatte, matchaLatte, goldenLatte, croissant, bananaBread, cheesecake, cookieChoco, chaiLatte, hotChocolate]
   const statuses = ["COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED", "CANCELLED"] as const
   const orderTypes = ["DINE_IN", "PICKUP", "DINE_IN", "PICKUP"] as const
   const names = ["María López", "Juan Pérez", "Ana García", "Pedro Huamán", "Luis Ríos", "Carmen Flores", "Rosa Díaz", "Diego Torres"]
 
-  let dailyCounter = 1
-  let lastDay = -1
+  // Usaremos un objeto para recordar en qué número de pedido va CADA día
+  const dailyCounters: Record<string, number> = {}
 
   for (let i = 0; i < 100; i++) {
     const daysAgo = Math.floor(Math.random() * 30)
@@ -363,9 +381,12 @@ async function main() {
     date.setDate(date.getDate() - daysAgo)
     date.setHours(7 + Math.floor(Math.random() * 13), Math.floor(Math.random() * 60))
 
-    if (date.getDate() !== lastDay) {
-      dailyCounter = 1
-      lastDay = date.getDate()
+    // Obtenemos el string de la fecha tipo "20260302"
+    const dateStr = date.toISOString().slice(0, 10).replace(/-/g, "")
+
+    // Si es la primera vez que vemos esta fecha, inicializamos su contador en 1
+    if (!dailyCounters[dateStr]) {
+      dailyCounters[dateStr] = 1
     }
 
     const numItems = 1 + Math.floor(Math.random() * 3)
@@ -388,8 +409,11 @@ async function main() {
     const type = orderTypes[Math.floor(Math.random() * orderTypes.length)]
     const name = names[Math.floor(Math.random() * names.length)]
 
-    const orderCode = `OC-${date.toISOString().slice(0, 10).replace(/-/g, "")}-${String(dailyCounter).padStart(3, "0")}`
-    dailyCounter++
+    // Armamos el código usando el contador específico de ESE día
+    const orderCode = `OC-${dateStr}-${String(dailyCounters[dateStr]).padStart(3, "0")}`
+    
+    // Incrementamos el contador para la próxima vez que el bucle aleatorio caiga en esta misma fecha
+    dailyCounters[dateStr]++
 
     await prisma.order.create({
       data: {
